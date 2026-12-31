@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="es">
+<head>
+<link rel="manifest" href="./manifest.json">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Void Shadow</title>
+<style>
+:root{--fondo:#f4f2fa;--texto:#0d0820;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--linea:var(--claro,#0f766e)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--fondo:#0e0a1a;--texto:#e6e1f7;--linea:var(--oscuro,#2dd4bf);color-scheme:dark}}
+:root[data-theme="dark"]{--fondo:#0e0a1a;--texto:#e6e1f7;--linea:var(--oscuro,#2dd4bf);color-scheme:dark}
+body{margin:0;background:var(--fondo);color:var(--texto);font:500 1rem ui-monospace,Menlo,Consolas,"Roboto Mono",monospace;padding-bottom:6rem}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--fondo);z-index:10}
+[hidden]{display:none!important}
+#portal{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;opacity:.35}
+:root[data-theme="dark"] #portal{opacity:.8}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #portal{opacity:.8}}
+header{position:sticky;top:env(safe-area-inset-top,0px);background:var(--fondo);text-align:center;padding-top:1rem;z-index:5}
+h1{margin:0;font-size:clamp(1.5rem,8vw,3rem)}
+h2{margin:0;font-size:1.05rem}
+h3,h4{margin:1.2rem 0 .5rem}
+hr{height:4px;border:0;background:var(--linea);max-width:32rem;margin:.6rem auto}
+nav{display:flex;border-bottom:2px solid var(--linea)}
+button{font:inherit;color:var(--texto);background:transparent;border:2px solid var(--linea);padding:.6rem;cursor:pointer}
+button:disabled{opacity:.65;cursor:not-allowed}
+button[aria-pressed="true"]{background:var(--linea);color:var(--fondo)}
+nav button{flex:1;min-width:0;border:0;padding:.6rem 0;font-size:.8rem}
+nav button:disabled::before{content:"🔒";display:block}
+main,.general{max-width:36rem;margin:0 auto;padding:0 1rem}
+.texto{white-space:pre-line;text-align:left;line-height:1.5}
+#titulo::before{content:"> "}
+#titulo::after{content:"_"}
+label{display:flex;justify-content:space-between;align-items:center;padding:.5rem 0;cursor:pointer}
+input{appearance:none;flex:none;width:2.8rem;height:1.6rem;margin:0;border-radius:1rem;background:#8a8798;position:relative;cursor:pointer}
+input::after{content:"";position:absolute;top:.2rem;left:.2rem;width:1.2rem;height:1.2rem;border-radius:50%;background:#fff}
+input:checked{background:var(--linea)}
+input:checked::after{left:1.4rem}
+.vitrinas{display:grid;grid-template-columns:repeat(auto-fill,minmax(5.5rem,1fr));gap:.5rem}
+.vitrinas button{min-height:5rem;border-style:dashed;background:var(--fondo);overflow-wrap:anywhere}
+.vitrinas button[aria-pressed="true"]{border-style:solid;background:var(--linea);box-shadow:0 0 14px var(--linea)}
+.barra{text-align:center;color:var(--linea);margin:.5rem 0}
+#isla{position:fixed;right:1rem;bottom:calc(3.5rem + env(safe-area-inset-bottom,0px));z-index:8}
+#isla summary{list-style:none;width:3.5rem;height:3.5rem;margin-left:auto;border-radius:50%;background:var(--linea);color:var(--fondo);display:grid;place-items:center;font-size:1.5rem;cursor:pointer}
+#isla summary::-webkit-details-marker{display:none}
+#panel{position:absolute;right:0;bottom:4rem;width:min(19rem,calc(100vw - 2rem));max-height:55vh;overflow-y:auto;box-sizing:border-box;padding:1rem;background:var(--fondo);border:2px solid var(--linea);font-size:.85rem}
+#panel button{width:100%;margin-top:.6rem;text-align:left}
+#estado{position:fixed;left:0;right:0;bottom:0;padding:.6rem .5rem calc(.6rem + env(safe-area-inset-bottom,0px));background:var(--fondo);border-top:2px solid var(--linea);font-size:.75rem;text-align:center;z-index:7}
+#ceremonia{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:1.5rem;padding:2rem;overflow-y:auto;text-align:center;background:color-mix(in srgb,var(--fondo) 92%,transparent)}
+@media (prefers-reduced-motion:no-preference){
+#titulo::after{animation:cursor 1s steps(1) infinite}
+#ceremonia h2{animation:glitch .3s steps(2) 5}
+}
+@keyframes cursor{50%{opacity:0}}
+@keyframes glitch{25%{transform:translate(-5px,1px) skewX(9deg);text-shadow:4px 0 #ff2a6d,-4px 0 #05d9e8}75%{transform:translate(5px,-1px) skewX(-7deg);text-shadow:-5px 0 #ff2a6d,5px 0 #05d9e8}}
+</style>
+</head>
+<body>
+<canvas id="portal" aria-hidden="true"></canvas>
+<header><h1>Void Shadow</h1><hr><h2>The VoidShadow</h2><nav id="eras" aria-label="Eras Primordiales"></nav></header>
+<div class="general texto" id="general"></div>
+<main>
+<h3 id="titulo"></h3><p>The Access</p>
+<div class="texto" id="lore"></div>
+<nav id="subs" aria-label="Sub-pestañas"></nav>
+<h3>Inteligencia</h3><div id="inteligencia"></div><div class="barra" id="barra-i"></div>
+<h3>Museo de la Era</h3><div class="vitrinas" id="museo"></div><div class="barra" id="barra-m"></div>
+</main>
+<details id="isla"><summary aria-label="Isla Primordial">☰</summary>
+<div id="panel"><strong>-=[ ISLA PRIMORDIAL ]=-</strong>
+<h4>Principios</h4><div>Dia y Noche</div>
+<button id="ver">&gt; Bitácora</button><div id="bitacora" hidden></div>
+<button id="reiniciar">&gt; Reiniciar progreso</button>
+<div id="confirmar" hidden>¿Borrar todo tu progreso?<button id="si">Sí, borrar</button><button id="no">Cancelar</button></div>
+</div></details>
+<div id="estado"></div>
+<div id="ceremonia" role="dialog" aria-modal="true" hidden><h2 id="c-titulo"></h2><div class="texto" id="c-texto"></div><button id="c-seguir">Continuar</button></div>
+<script>
+/* =====================================================
+   TU CONTENIDO: editá solo este bloque.
+   - Textos entre ` ` : cada Enter es un salto de línea (no uses ` adentro).
+   - Opciones entre ' ' y separadas por coma.
+   - El progreso se guarda por nombre: si renombrás una opción, se desmarca.
+   ===================================================== */
+const LORE_GENERAL=`Regla o lore general temporal.
+Segunda línea.`;
+
+const ERAS=[
+{nombre:'Era I', claro:'#0f766e', oscuro:'#2dd4bf',
+ lore:`Lore temporal de la Era I.`, ceremonia:`Texto temporal de la ceremonia.`,
+ inteligencia:['I-1','I-2','I-3','I-4','I-5'],
+ museo:['I-1','I-2','I-3','I-4','I-5']},
+{nombre:'Era II', claro:'#1d4ed8', oscuro:'#60a5fa',
+ lore:`Lore temporal de la Era II.`, ceremonia:`Texto temporal de la ceremonia.`,
+ inteligencia:['II-1','II-2','II-3','II-4','II-5'],
+ museo:['II-1','II-2','II-3','II-4','II-5']},
+{nombre:'Era III', claro:'#5b21b6', oscuro:'#a78bfa',
+ lore:`Lore temporal de la Era III.`, ceremonia:`Texto temporal de la ceremonia.`,
+ inteligencia:['III-1','III-2','III-3','III-4','III-5'],
+ museo:['III-1','III-2','III-3','III-4','III-5']},
+{nombre:'Era IV', claro:'#9d174d', oscuro:'#f472b6',
+ lore:`Lore temporal de la Era IV.`, ceremonia:`Texto temporal de la ceremonia.`,
+ inteligencia:['IV-1','IV-2','IV-3','IV-4','IV-5'],
+ museo:['IV-1','IV-2','IV-3','IV-4','IV-5']},
+{nombre:'Era V', claro:'#854d0e', oscuro:'#facc15',
+ lore:`Lore temporal de la Era V.`, ceremonia:`Texto temporal de la ceremonia.`,
+ inteligencia:['V-1','V-2','V-3','V-4','V-5'],
+ museo:['V-1','V-2','V-3','V-4','V-5']},
+// Era VI: la oculta, con 3 sub-pestañas
+{nombre:'Era VI', claro:'#991b1b', oscuro:'#f87171', oculta:true,
+ lore:`Lore temporal de la Era VI.`, ceremonia:`Texto temporal de la ceremonia.`,
+ subs:[
+  {nombre:'Sub 1', inteligencia:['VI-1','VI-2','VI-3'], museo:['VI-1','VI-2','VI-3']},
+  {nombre:'Sub 2', inteligencia:['VI-1','VI-2','VI-3'], museo:['VI-1','VI-2','VI-3']},
+  {nombre:'Sub 3', inteligencia:['VI-1','VI-2','VI-3'], museo:['VI-1','VI-2','VI-3']}
+ ]}
+];
+
+/* ===== FUNCIONAMIENTO (no hace falta tocar) ===== */
+const $=id=>document.getElementById(id);
+const CLAVE='voidshadow-v2';
+const quieto=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let marcas=new Set(), vistas=new Set(), leidas=new Set();
+let era=0, sub=0, impulso=0, relojes={};
+try{const d=JSON.parse(localStorage.getItem(CLAVE)||'{}');marcas=new Set(d.m||[]);vistas=new Set(d.v||[]);}catch(e){}
+function guardar(){try{localStorage.setItem(CLAVE,JSON.stringify({m:[...marcas],v:[...vistas]}));}catch(e){}}
+
+const partes=e=>ERAS[e].subs||[ERAS[e]];
+const clave=(e,s,tipo,n)=>[e,s,tipo,n].join('|');
+const cuenta=(e,s,tipo)=>partes(e)[s][tipo].filter(n=>marcas.has(clave(e,s,tipo,n))).length;
+const completa=e=>partes(e).every((p,s)=>['inteligencia','museo'].every(t=>cuenta(e,s,t)===p[t].length));
+const libre=e=>ERAS.slice(0,e).every((x,i)=>completa(i));
+const barra=(hechas,total)=>{const p=total?Math.floor(hechas/total*100):100;return '['+'█'.repeat(Math.floor(p/10))+'░'.repeat(10-Math.floor(p/10))+'] '+p+'%';};
+
+function crear(tag,texto,padre){const el=document.createElement(tag);el.textContent=texto;padre.append(el);return el;}
+// Escribe letra por letra; al tocar el texto aparece completo
+function escribir(el,texto,animar){
+  clearInterval(relojes[el.id]);
+  el.textContent=texto;
+  if(!animar||quieto)return;
+  let i=0;el.textContent='';
+  const fin=()=>{clearInterval(relojes[el.id]);el.textContent=texto;};
+  el.onclick=fin;
+  relojes[el.id]=setInterval(()=>{el.textContent=texto.slice(0,++i);if(i>=texto.length)fin();},30);
+}
+
+function progreso(){
+  [...$('eras').children].forEach((b,e)=>{b.disabled=!libre(e);b.hidden=!!ERAS[e].oculta&&!libre(e);b.setAttribute('aria-pressed',e===era);});
+  for(const [tipo,id] of [['inteligencia','barra-i'],['museo','barra-m']])
+    $(id).textContent=barra(cuenta(era,sub,tipo),partes(era)[sub][tipo].length);
+  let h=0,t=0;
+  ERAS.forEach((x,e)=>{if(x.oculta)return;partes(e).forEach((p,s)=>['inteligencia','museo'].forEach(k=>{h+=cuenta(e,s,k);t+=p[k].length;}));});
+  $('estado').textContent='user@void:~/'+ERAS[era].nombre.replace(' ','-')+' '+barra(h,t);
+}
+
+function alternar(k){
+  marcas.has(k)?marcas.delete(k):marcas.add(k);
+  progreso();
+  const sig=era+1;
+  if(ERAS[sig]&&completa(era)&&libre(sig)&&!vistas.has(sig)){vistas.add(sig);ceremonia(sig);}
+  guardar();
+}
+
+function dibujar(){
+  const x=ERAS[era], p=partes(era)[sub];
+  document.documentElement.style.setProperty('--claro',x.claro);
+  document.documentElement.style.setProperty('--oscuro',x.oscuro);
+  $('titulo').textContent=x.nombre;
+  escribir($('lore'),x.lore,!leidas.has(era));
+  leidas.add(era);
+  $('subs').textContent='';
+  $('subs').hidden=!x.subs;
+  (x.subs||[]).forEach((s,i)=>{const b=crear('button',s.nombre,$('subs'));b.setAttribute('aria-pressed',i===sub);b.onclick=()=>{sub=i;dibujar();};});
+  $('inteligencia').textContent='';
+  p.inteligencia.forEach(n=>{
+    const k=clave(era,sub,'inteligencia',n), l=crear('label',n,$('inteligencia')), c=document.createElement('input');
+    c.type='checkbox';c.setAttribute('role','switch');c.checked=marcas.has(k);c.onchange=()=>alternar(k);l.append(c);
+  });
+  $('museo').textContent='';
+  p.museo.forEach(n=>{
+    const k=clave(era,sub,'museo',n), b=crear('button','',$('museo'));
+    const pintar=()=>{const on=marcas.has(k);b.textContent=(on?'◆ ':'[ ? ] ')+n;b.setAttribute('aria-pressed',on);};
+    b.onclick=()=>{alternar(k);pintar();};pintar();
+  });
+  progreso();
+}
+
+function ceremonia(e){
+  $('isla').open=false;
+  $('ceremonia').hidden=false;
+  $('c-titulo').textContent='> NUEVA ERA: '+ERAS[e].nombre;
+  escribir($('c-texto'),ERAS[e].ceremonia,true);
+  impulso=12; // el portal te absorbe
+  $('c-seguir').onclick=()=>{$('ceremonia').hidden=true;impulso=0;era=e;sub=0;dibujar();scrollTo(0,0);};
+  $('c-seguir').focus();
+}
+
+function bitacora(){
+  const c=$('bitacora');c.textContent='';
+  ERAS.forEach((x,e)=>{
+    if(!libre(e))return;
+    crear('h4','> '+x.nombre,c);
+    crear('div',x.lore,c).className='texto';
+    const museo=partes(e).flatMap((p,s)=>p.museo.filter(n=>marcas.has(clave(e,s,'museo',n))));
+    crear('p','Museo: '+(museo.join(', ')||'vacío'),c);
+    if(e>0)crear('button','Revivir ceremonia',c).onclick=()=>ceremonia(e);
+  });
+}
+
+ERAS.forEach((x,e)=>{crear('button',x.nombre,$('eras')).onclick=()=>{era=e;sub=0;dibujar();};});
+$('general').textContent=LORE_GENERAL;
+$('ver').onclick=()=>{$('bitacora').hidden=!$('bitacora').hidden;bitacora();};
+$('isla').ontoggle=bitacora;
+$('reiniciar').onclick=()=>{$('confirmar').hidden=false;};
+$('no').onclick=()=>{$('confirmar').hidden=true;};
+$('si').onclick=()=>{marcas.clear();vistas.clear();leidas.clear();guardar();era=0;sub=0;$('confirmar').hidden=true;$('isla').open=false;dibujar();scrollTo(0,0);};
+dibujar();
+
+/* ===== FONDO PORTAL ===== */
+const lienzo=$('portal'), ctx=lienzo.getContext('2d');
+const puntos=Array.from({length:200},(_,i)=>({x:Math.random(),y:Math.random(),capa:1+i%4,f:Math.random()*6}));
+let antes=0;
+function pintar(ms){
+  if(!quieto)requestAnimationFrame(pintar);
+  if(ms&&ms-antes<33)return;
+  const paso=Math.min((ms-antes)/1000,.1)||0;antes=ms;
+  if(lienzo.width!==innerWidth||lienzo.height!==innerHeight){lienzo.width=innerWidth;lienzo.height=innerHeight;}
+  const w=lienzo.width,h=lienzo.height;ctx.clearRect(0,0,w,h);
+  ctx.fillStyle=getComputedStyle(document.documentElement).getPropertyValue('--linea');
+  puntos.forEach((p,i)=>{
+    const v=1+impulso;
+    p.y=(p.y+paso*p.capa*.006*v)%1;
+    p.x=(p.x+(i%2?1:-1)*paso*p.capa*.004*v+1)%1;
+    ctx.globalAlpha=(.2+p.capa*.15)*(.7+.3*Math.sin(ms/500+p.f));
+    const t=p.capa*1.5;
+    ctx.fillRect(p.x*w,p.y*h,t,t*(1+impulso));
+  });
+}
+pintar(0);
+if(quieto)addEventListener('resize',()=>pintar(0));
+  
+if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js")
+            .catch(error => {
+                console.error(
+                    "Error al registrar el Service Worker:",
+                    error
+                );
+            });
+    });
+}
+</script>
+</body>
+</html>
